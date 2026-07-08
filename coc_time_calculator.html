@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>部落冲突 - 建筑时间计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            padding: 35px 45px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1a1a2e;
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 10px;
+            padding-left: 2px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .input-group {
+            flex: 1;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 500;
+            color: #444;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 11px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            background: #fafafa;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #4a90d9;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.15);
+        }
+
+        select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            background: #fafafa;
+            cursor: pointer;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23333' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #4a90d9;
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.15);
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn-calculate {
+            flex: 1;
+            padding: 13px;
+            background: linear-gradient(135deg, #4a90d9, #357abd);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 144, 217, 0.4);
+        }
+
+        .btn-calculate:active {
+            transform: translateY(0);
+        }
+
+        .btn-reset {
+            flex: 0 0 auto;
+            padding: 13px 20px;
+            background: #f5f5f5;
+            color: #666;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-reset:hover {
+            background: #eee;
+            border-color: #ccc;
+            color: #333;
+        }
+
+        /* 结果区域 */
+        .result-section {
+            margin-top: 25px;
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .original-time {
+            text-align: center;
+            padding: 12px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .original-time span {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .result-card {
+            padding: 25px 20px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .result-card.boost50 {
+            background: linear-gradient(135deg, #fff8e1, #ffecb3);
+            border: 2px solid #ffc107;
+        }
+
+        .result-card.boost100 {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border: 2px solid #4caf50;
+        }
+
+        .result-card .boost-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .result-card.boost50 .boost-label {
+            color: #f57f17;
+        }
+
+        .result-card.boost100 .boost-label {
+            color: #2e7d32;
+        }
+
+        .result-card .time-display {
+            font-size: 36px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 10px;
+        }
+
+        .result-card.boost50 .time-display {
+            color: #e65100;
+        }
+
+        .result-card.boost100 .time-display {
+            color: #1b5e20;
+        }
+
+        .result-card .time-breakdown {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed rgba(0,0,0,0.15);
+        }
+
+        .result-card .time-unit {
+            text-align: center;
+        }
+
+        .result-card .time-unit .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .result-card .time-unit .label {
+            font-size: 12px;
+            color: #777;
+            margin-top: 2px;
+        }
+
+        .saved-info {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 12px;
+            padding: 10px;
+            background: rgba(255,255,255,0.6);
+            border-radius: 8px;
+            font-size: 14px;
+            color: #e65100;
+            font-weight: 500;
+        }
+
+        .finish-time {
+            text-align: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            border-radius: 12px;
+            margin-top: 15px;
+            border: 2px solid #64b5f6;
+        }
+
+        .finish-time .label {
+            font-size: 13px;
+            color: #1976d2;
+            margin-bottom: 6px;
+        }
+
+        .finish-time .time {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0d47a1;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px 20px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .input-row {
+                gap: 8px;
+            }
+
+            .result-card .time-display {
+                font-size: 28px;
+            }
+
+            .result-card .time-unit .value {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>建筑时间计算器</h1>
+        <p class="subtitle">部落冲突 · 工人效率加成计算</p>
+
+        <div class="section-title">输入原始时间</div>
+        <div class="input-row">
+            <div class="input-group">
+                <label for="days">天数</label>
+                <input type="number" id="days" value="0" min="0" step="1">
+            </div>
+            <div class="input-group">
+                <label for="hours">小时</label>
+                <input type="number" id="hours" value="0" min="0" max="23" step="1">
+            </div>
+            <div class="input-group">
+                <label for="minutes">分钟</label>
+                <input type="number" id="minutes" value="0" min="0" max="59" step="1">
+            </div>
+        </div>
+
+        <div class="section-title">选择效率加成</div>
+        <div class="input-group">
+            <select id="boost">
+                <option value="1.0">无加成 (1.0x)</option>
+                <option value="1.5" selected>50% 加成 (1.5x)</option>
+                <option value="2.0">100% 加成 (2.0x)</option>
+            </select>
+        </div>
+
+        <div class="btn-row">
+            <button class="btn-reset" onclick="resetInputs()">重置</button>
+            <button class="btn-calculate" onclick="calculate()">计算</button>
+        </div>
+
+        <div class="result-section" id="resultSection">
+            <div class="original-time">
+                原始时间：<span id="originalTime"></span>
+            </div>
+            <div class="result-card" id="resultCard">
+                <div class="boost-label" id="boostLabel"></div>
+                <div class="time-display" id="timeDisplay"></div>
+                <div class="time-breakdown">
+                    <div class="time-unit">
+                        <div class="value" id="resultDays">0</div>
+                        <div class="label">天</div>
+                    </div>
+                    <div class="time-unit">
+                        <div class="value" id="resultHours">0</div>
+                        <div class="label">时</div>
+                    </div>
+                    <div class="time-unit">
+                        <div class="value" id="resultMinutes">0</div>
+                        <div class="label">分</div>
+                    </div>
+                </div>
+                <div class="saved-info" id="savedInfo"></div>
+            </div>
+            <div class="finish-time">
+                <div class="label">现在开始建造，预计完成时刻</div>
+                <div class="time" id="finishTime"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function formatTime(days, hours, minutes) {
+            let parts = [];
+            if (days > 0) parts.push(days + '天');
+            if (hours > 0) parts.push(hours + '时');
+            if (minutes > 0 || parts.length === 0) parts.push(minutes + '分');
+            return parts.join(' ');
+        }
+
+        function formatFinishTime(days, hours, minutes) {
+            let result = '';
+            if (days > 0) result += days + ' 天后 ';
+            result += hours.toString().padStart(2, '0') + ':' + minutes.toString().padStart(2, '0') + ' 完成';
+            return result;
+        }
+
+        function resetInputs() {
+            document.getElementById('days').value = '0';
+            document.getElementById('hours').value = '0';
+            document.getElementById('minutes').value = '0';
+            calculate();
+        }
+
+        function calculate() {
+            const days = parseInt(document.getElementById('days').value) || 0;
+            const hours = parseInt(document.getElementById('hours').value) || 0;
+            const minutes = parseInt(document.getElementById('minutes').value) || 0;
+            const boostFactor = parseFloat(document.getElementById('boost').value);
+
+            // 转换为总分钟数
+            const totalMinutes = days * 24 * 60 + hours * 60 + minutes;
+
+            // 计算加成后的时间
+            const actualMinutes = totalMinutes / boostFactor;
+            const savedMinutes = totalMinutes - actualMinutes;
+
+            const actualDays = Math.floor(actualMinutes / (24 * 60));
+            const actualHours = Math.floor((actualMinutes % (24 * 60)) / 60);
+            const actualMins = Math.round(actualMinutes % 60);
+
+            const savedDays = Math.floor(savedMinutes / (24 * 60));
+            const savedHours = Math.floor((savedMinutes % (24 * 60)) / 60);
+            const savedMins = Math.round(savedMinutes % 60);
+
+            // 获取加成标签
+            let boostLabel = '';
+            let cardClass = '';
+            if (boostFactor === 1.5) {
+                boostLabel = '50% 效率加成';
+                cardClass = 'boost50';
+            } else if (boostFactor === 2.0) {
+                boostLabel = '100% 效率加成';
+                cardClass = 'boost100';
+            } else {
+                boostLabel = '无效率加成';
+                cardClass = 'boost50';
+            }
+
+            // 计算完成时刻（从现在开始）
+            const now = new Date();
+            const finishDate = new Date(now.getTime() + actualMinutes * 60 * 1000);
+            const finishHour = finishDate.getHours();
+            const finishMinute = finishDate.getMinutes();
+
+            // 计算从现在到完成的天数差
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const finishDay = new Date(finishDate.getFullYear(), finishDate.getMonth(), finishDate.getDate());
+            const daysUntilFinish = Math.floor((finishDay - today) / (24 * 60 * 60 * 1000));
+
+            // 更新显示
+            document.getElementById('originalTime').textContent = formatTime(days, hours, minutes);
+            document.getElementById('boostLabel').textContent = boostLabel;
+            document.getElementById('timeDisplay').textContent = formatTime(actualDays, actualHours, actualMins);
+            document.getElementById('resultDays').textContent = actualDays;
+            document.getElementById('resultHours').textContent = actualHours;
+            document.getElementById('resultMinutes').textContent = actualMins;
+
+            // 显示完成时刻
+            document.getElementById('finishTime').textContent = formatFinishTime(daysUntilFinish, finishHour, finishMinute);
+
+            const resultCard = document.getElementById('resultCard');
+            resultCard.className = 'result-card ' + cardClass;
+
+            const savedInfo = document.getElementById('savedInfo');
+            if (boostFactor > 1 && savedMinutes > 0) {
+                savedInfo.style.display = 'flex';
+                savedInfo.innerHTML = '🎉 节省 ' + formatTime(savedDays, savedHours, savedMins);
+            } else {
+                savedInfo.style.display = 'none';
+            }
+
+            document.getElementById('resultSection').classList.add('show');
+        }
+
+        // 回车键触发计算
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                calculate();
+            }
+        });
+
+        // 页面加载时自动计算
+        window.onload = function() {
+            calculate();
+        };
+    </script>
+</body>
+</html>
